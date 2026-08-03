@@ -11,7 +11,7 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             grid-template-rows: 1fr 1fr;
-            gap: 16px;
+            gap: 1rem;
             position: relative;
         }
         .center-circle {
@@ -21,9 +21,14 @@
             transform: translate(-50%, -50%);
             z-index: 10;
         }
-        /* 이미지 저장 시 깨짐 방지 및 부드러운 스타일링 */
         textarea {
             scrollbar-width: thin;
+        }
+        /* html2canvas 캡처용 div 스타일 */
+        .capture-text {
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow: hidden;
         }
     </style>
 </head>
@@ -34,48 +39,75 @@
         <p class="text-sm text-slate-600">네 가지 칸을 성실하게 채운 후, 하단의 <b>'이미지 저장하기'</b> 버튼을 눌러 결과물을 다운로드하세요!</p>
     </header>
 
+    <!-- 이 영역이 이미지로 캡처됩니다 -->
     <div id="capture-area" class="w-full max-w-4xl bg-white p-8 rounded-2xl shadow-xl border border-slate-200">
-        
+
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b-2 border-slate-100 pb-4 mb-6 gap-3">
             <div class="flex items-center gap-2">
                 <span class="text-2xl">📊</span>
                 <h2 class="text-xl font-bold text-slate-700">나의 프레이어 모델 생각 그물</h2>
             </div>
             <div class="flex gap-2 w-full sm:w-auto">
-                <input type="text" id="student-info" class="w-full sm:w-64 px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium focus:outline-slate-500 bg-slate-50" placeholder="학년 반 번호 이름 입력 (예: 5-1 24번 홍길동)">
+                <input
+                    type="text"
+                    id="student-info"
+                    class="w-full sm:w-64 px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium focus:outline-slate-500 bg-slate-50"
+                    placeholder="학년 반 번호 이름 (예: 5-1 24번 홍길동)"
+                >
             </div>
         </div>
 
         <div class="frayer-grid min-h-[520px]">
-            
+
+            <!-- 1. 정의 -->
             <div class="bg-emerald-50/70 p-5 rounded-xl border-2 border-emerald-200/80 flex flex-col shadow-sm">
                 <label class="font-bold text-emerald-800 mb-2 text-base flex items-center gap-1">
                     <span>📝</span> 1. 정의 (Definition)
                 </label>
-                <textarea id="definition" class="w-full flex-grow p-3 bg-white border border-slate-200 rounded-lg focus:outline-emerald-500 text-sm leading-relaxed resize-none shadow-inner" placeholder="기후 변화란 무엇일까요? 장기간에 걸쳐 일어나는 지구의... 나의 말로 뜻을 적어보세요."></textarea>
+                <textarea
+                    id="definition"
+                    class="w-full flex-grow p-3 bg-white border border-slate-200 rounded-lg focus:outline-emerald-500 text-sm leading-relaxed resize-none shadow-inner"
+                    placeholder="기후 변화란 무엇일까요? 장기간에 걸쳐 일어나는 지구의... 나의 말로 뜻을 적어보세요."
+                ></textarea>
             </div>
 
+            <!-- 2. 특징 -->
             <div class="bg-blue-50/70 p-5 rounded-xl border-2 border-blue-200/80 flex flex-col shadow-sm">
                 <label class="font-bold text-blue-800 mb-2 text-base flex items-center gap-1">
                     <span>✨</span> 2. 특징 (Characteristics)
                 </label>
-                <textarea id="characteristics" class="w-full flex-grow p-3 bg-white border border-slate-200 rounded-lg focus:outline-blue-500 text-sm leading-relaxed resize-none shadow-inner" placeholder="지구 온도가 서서히 상승함, 온실가스가 주된 원인임, 전 세계적인 기상이변 발생 등 고유한 성질을 적어보세요."></textarea>
+                <textarea
+                    id="characteristics"
+                    class="w-full flex-grow p-3 bg-white border border-slate-200 rounded-lg focus:outline-blue-500 text-sm leading-relaxed resize-none shadow-inner"
+                    placeholder="지구 온도가 서서히 상승함, 온실가스가 주된 원인임, 전 세계적인 기상이변 발생 등 고유한 성질을 적어보세요."
+                ></textarea>
             </div>
 
+            <!-- 3. 예시 -->
             <div class="bg-amber-50/70 p-5 rounded-xl border-2 border-amber-200/80 flex flex-col shadow-sm">
                 <label class="font-bold text-amber-800 mb-2 text-base flex items-center gap-1">
                     <span>💡</span> 3. 예시 (Examples)
                 </label>
-                <textarea id="examples" class="w-full flex-grow p-3 bg-white border border-slate-200 rounded-lg focus:outline-amber-500 text-sm leading-relaxed resize-none shadow-inner" placeholder="기후 변화를 보여주는 실제 사례나 현상은 무엇일까요? (예: 북극곰의 터전 상실, 해수면 상승, 폭염과 가뭄의 장기화)"></textarea>
+                <textarea
+                    id="examples"
+                    class="w-full flex-grow p-3 bg-white border border-slate-200 rounded-lg focus:outline-amber-500 text-sm leading-relaxed resize-none shadow-inner"
+                    placeholder="기후 변화를 보여주는 실제 사례나 현상은 무엇일까요? (예: 북극곰의 터전 상실, 해수면 상승, 폭염과 가뭄의 장기화)"
+                ></textarea>
             </div>
 
+            <!-- 4. 비예시 -->
             <div class="bg-rose-50/70 p-5 rounded-xl border-2 border-rose-200/80 flex flex-col shadow-sm">
                 <label class="font-bold text-rose-800 mb-2 text-base flex items-center gap-1">
                     <span>❌</span> 4. 비예시 (Non-examples)
                 </label>
-                <textarea id="nonExamples" class="w-full flex-grow p-3 bg-white border border-slate-200 rounded-lg focus:outline-rose-500 text-sm leading-relaxed resize-none shadow-inner" placeholder="헷갈리기 쉽지만 기후 변화가 '아닌' 현상은? (예: 내일 오후에 내리는 소나기, 한여름 밤의 일시적인 열대야 등 단순 날씨 변화)"></textarea>
+                <textarea
+                    id="nonExamples"
+                    class="w-full flex-grow p-3 bg-white border border-slate-200 rounded-lg focus:outline-rose-500 text-sm leading-relaxed resize-none shadow-inner"
+                    placeholder="헷갈리기 쉽지만 기후 변화가 '아닌' 현상은? (예: 내일 오후에 내리는 소나기, 한여름 밤의 일시적인 열대야 등 단순 날씨 변화)"
+                ></textarea>
             </div>
 
+            <!-- 중앙 원형 라벨 -->
             <div class="center-circle bg-slate-800 text-white px-5 py-4 rounded-full border-4 border-white shadow-xl text-center min-w-[150px]">
                 <span class="text-[10px] text-slate-400 block font-bold uppercase tracking-widest mb-0.5">Core Concept</span>
                 <span class="text-lg font-black tracking-tight">기후 변화</span>
@@ -83,17 +115,32 @@
 
         </div>
     </div>
+    <!-- /capture-area -->
 
+    <!-- 버튼 영역 (캡처 밖) -->
     <div class="w-full max-w-4xl mt-5 flex justify-between items-center px-2">
-        <button onclick="resetForm()" class="px-5 py-2.5 bg-slate-200 text-slate-700 font-medium text-sm rounded-xl hover:bg-slate-300 transition duration-150">
+        <button
+            onclick="resetForm()"
+            class="px-5 py-2.5 bg-slate-200 text-slate-700 font-medium text-sm rounded-xl hover:bg-slate-300 transition duration-150"
+        >
             🔄 내용 초기화
         </button>
-        <button onclick="downloadAsImage()" class="px-6 py-2.5 bg-indigo-650 text-white font-bold text-sm rounded-xl hover:bg-indigo-700 transition duration-150 shadow-md hover:shadow-lg flex items-center gap-2">
+        <button
+            onclick="downloadAsImage()"
+            id="save-btn"
+            class="px-6 py-2.5 bg-indigo-600 text-white font-bold text-sm rounded-xl hover:bg-indigo-700 transition duration-150 shadow-md hover:shadow-lg flex items-center gap-2"
+        >
             💾 이미지 카드 저장하기
         </button>
     </div>
 
     <script>
+        /**
+         * [핵심 수정]
+         * html2canvas는 <textarea>에 입력된 텍스트를 캡처하지 못합니다.
+         * 캡처 직전, textarea를 동일한 스타일의 <div>로 임시 교체한 후,
+         * 캡처가 완료되면 다시 textarea로 복원합니다.
+         */
         function downloadAsImage() {
             const studentInfo = document.getElementById('student-info').value.trim();
             const definition = document.getElementById('definition').value.trim();
@@ -101,7 +148,6 @@
             const examples = document.getElementById('examples').value.trim();
             const nonExamples = document.getElementById('nonExamples').value.trim();
 
-            // 간단한 입력 검증
             if (!studentInfo) {
                 alert('소속과 이름을 먼저 입력해야 이미지를 저장할 수 있습니다! 🧑‍💻');
                 return;
@@ -111,23 +157,77 @@
                 return;
             }
 
-            // 캡처 진행 중 버튼 오작동 방지를 위한 안내
+            const saveBtn = document.getElementById('save-btn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = '⏳ 저장 중...';
+
             const target = document.getElementById('capture-area');
-            
-            // html2canvas 옵션 설정: 해상도를 높여 글씨가 깨지지 않게 scale 조정
+            const textareas = target.querySelectorAll('textarea');
+            const replacements = [];
+
+            // textarea → div 임시 교체
+            textareas.forEach(textarea => {
+                const computed = window.getComputedStyle(textarea);
+                const div = document.createElement('div');
+
+                // 동일한 클래스 적용 (Tailwind 포함)
+                div.className = textarea.className + ' capture-text';
+
+                // 핵심 스타일 명시적으로 복사
+                div.style.width = computed.width;
+                div.style.minHeight = computed.height;
+                div.style.padding = computed.padding;
+                div.style.fontSize = computed.fontSize;
+                div.style.lineHeight = computed.lineHeight;
+                div.style.fontFamily = computed.fontFamily;
+                div.style.color = computed.color;
+                div.style.backgroundColor = computed.backgroundColor;
+                div.style.border = computed.border;
+                div.style.borderRadius = computed.borderRadius;
+                div.style.boxSizing = 'border-box';
+                div.style.flexGrow = '1';
+
+                // 값이 있으면 입력값, 없으면 placeholder 색상으로 표시
+                if (textarea.value) {
+                    div.textContent = textarea.value;
+                    div.style.color = '#334155'; // slate-700
+                } else {
+                    div.textContent = textarea.placeholder;
+                    div.style.color = '#94a3b8'; // slate-400 (placeholder 색)
+                }
+
+                textarea.parentNode.replaceChild(div, textarea);
+                replacements.push({ div, textarea });
+            });
+
+            // 캡처 실행
             html2canvas(target, {
-                scale: 2, 
+                scale: 2,
                 useCORS: true,
-                backgroundColor: '#ffffff'
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                logging: false
             }).then(canvas => {
-                // 다운로드 링크 생성
+                // div → textarea 복원
+                replacements.forEach(({ div, textarea }) => {
+                    div.parentNode.replaceChild(textarea, div);
+                });
+
+                // 다운로드
                 const link = document.createElement('a');
                 link.download = `기후변화_프레이어모델_${studentInfo}.png`;
                 link.href = canvas.toDataURL('image/png');
                 link.click();
             }).catch(err => {
+                // 오류 시에도 복원
+                replacements.forEach(({ div, textarea }) => {
+                    div.parentNode.replaceChild(textarea, div);
+                });
                 console.error('이미지 생성 실패:', err);
-                alert('이미지 저장 중 오류가 발생했습니다. 브라우저를 확인해 주세요.');
+                alert('이미지 저장 중 오류가 발생했습니다. 브라우저 콘솔을 확인해 주세요.');
+            }).finally(() => {
+                saveBtn.disabled = false;
+                saveBtn.textContent = '💾 이미지 카드 저장하기';
             });
         }
 

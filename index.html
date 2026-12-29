@@ -235,13 +235,26 @@
 
         const draftKey='frayer.draft.1';
         const fields=[...document.querySelectorAll('#capture-area textarea,#student-info')];
+        const draftNotice=document.createElement('p');
+        draftNotice.setAttribute('role','status');
+        draftNotice.className='text-sm text-slate-600 mb-3';
+        document.getElementById('capture-area').before(draftNotice);
+        const noDraft=()=>{draftNotice.textContent='임시 저장을 사용할 수 없어요. 창을 닫기 전에 이미지로 저장하세요.'};
         try{
           const draft=JSON.parse(sessionStorage.getItem(draftKey)||'{}');
-          fields.forEach(el=>{el.value=draft[el.id]||'';el.addEventListener('input',()=>sessionStorage.setItem(draftKey,JSON.stringify(Object.fromEntries(fields.map(e=>[e.id,e.value])))))});
-        }catch{}
+          for(const el of fields) if(typeof draft[el.id]==='string')el.value=draft[el.id];
+          if(Object.values(draft).some(Boolean))draftNotice.textContent='이 탭에서 작성한 내용을 불러왔어요.';
+        }catch{noDraft()}
+        fields.forEach(el=>el.addEventListener('input',()=>{
+          try{
+            sessionStorage.setItem(draftKey,JSON.stringify(Object.fromEntries(fields.map(e=>[e.id,e.value]))));
+            draftNotice.textContent='이 탭에 임시 저장했어요. 공용 기기에서는 이미지 저장 후 초기화하세요.';
+          }catch{noDraft()}
+        }));
         function resetForm() {
             if (confirm('작성 중인 모델 내용과 학생 정보를 모두 지우시겠습니까?')) {
-                sessionStorage.removeItem(draftKey);document.getElementById('student-info').value = '';
+                try{sessionStorage.removeItem(draftKey);draftNotice.textContent=''}catch{noDraft()}
+                document.getElementById('student-info').value = '';
                 document.getElementById('definition').value = '';
                 document.getElementById('characteristics').value = '';
                 document.getElementById('examples').value = '';

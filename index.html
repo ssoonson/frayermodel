@@ -38,7 +38,7 @@
 
     <header class="text-center mb-6 max-w-2xl">
         <h1 class="text-3xl font-extrabold text-slate-900 mb-2">🌍 기후 변화 프레이어 모델</h1>
-        <p class="text-sm text-slate-600">네 가지 칸을 성실하게 채운 후, 하단의 <b>'이미지 저장하기'</b> 버튼을 눌러 결과물을 다운로드하세요!</p>
+        <p class="text-sm text-slate-600">네 가지 칸을 성실하게 채운 후, 새로고침해도 같은 탭에서 이어 쓸 수 있어요. 하단의 <b>'이미지 저장하기'</b> 버튼을 눌러 결과물을 다운로드하세요!</p>
     </header>
 
     <!-- 이 영역이 이미지로 캡처됩니다 -->
@@ -54,7 +54,7 @@
                     type="text"
                     id="student-info"
                     class="w-full sm:w-64 px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium focus:outline-none focus:ring-2 focus:ring-slate-400 bg-slate-50"
-                    placeholder="학년 반 번호 이름 (예: 5-1 24번 홍길동)"
+                    placeholder="번호나 별명 (선택)"
                 >
             </div>
         </div>
@@ -150,10 +150,7 @@
             const examples = document.getElementById('examples').value.trim();
             const nonExamples = document.getElementById('nonExamples').value.trim();
 
-            if (!studentInfo) {
-                alert('소속과 이름을 먼저 입력해야 이미지를 저장할 수 있습니다! 🧑‍💻');
-                return;
-            }
+            
             if (!definition || !characteristics || !examples || !nonExamples) {
                 alert('네 가지 영역을 모두 작성해 주세요! 😉');
                 return;
@@ -214,7 +211,7 @@
                 }).then(canvas => {
                     restore();
                     const link = document.createElement('a');
-                    link.download = `기후변화_프레이어모델_${studentInfo}.png`;
+                    link.download = `기후변화_프레이어모델_${studentInfo||'활동지'}.png`;
                     link.href = canvas.toDataURL('image/png');
                     link.click();
                 }).catch(err => {
@@ -236,9 +233,15 @@
             }
         }
 
+        const draftKey='frayer.draft.1';
+        const fields=[...document.querySelectorAll('#capture-area textarea,#student-info')];
+        try{
+          const draft=JSON.parse(sessionStorage.getItem(draftKey)||'{}');
+          fields.forEach(el=>{el.value=draft[el.id]||'';el.addEventListener('input',()=>sessionStorage.setItem(draftKey,JSON.stringify(Object.fromEntries(fields.map(e=>[e.id,e.value])))))});
+        }catch{}
         function resetForm() {
             if (confirm('작성 중인 모델 내용과 학생 정보를 모두 지우시겠습니까?')) {
-                document.getElementById('student-info').value = '';
+                sessionStorage.removeItem(draftKey);document.getElementById('student-info').value = '';
                 document.getElementById('definition').value = '';
                 document.getElementById('characteristics').value = '';
                 document.getElementById('examples').value = '';
